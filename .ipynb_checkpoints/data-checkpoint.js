@@ -389,7 +389,7 @@ const faqItems = [
   {
     title: "How many courses does a subplan require?",
     description:
-      "Except for the AI Subplan (post-FA27 requirements), the remaining MSCPS Subplans require four (4) courses (12 credit hours) from the relevant subplan list, each with a B or higher. Courses may double-count toward the BIN or Elective requirements.",
+      "Except for the Artificial Intelligence subplan (post-FA27 requirements), the remaining MSCPS Subplans require four (4) courses (12 credit hours) from the relevant subplan list, each with a B or higher. Courses may double-count toward the BIN or Elective requirements.",
     url: links.mscpsRequirements,
   },
   {
@@ -439,11 +439,5 @@ const faqItems = [
     description:
       "Check the Registrar's enrollment status grid to confirm the credit hours needed for full-time or part-time status each term.",
     url: links.enrollmentStatus,
-  },
-  {
-    title: "How do I book Daniel's drop-ins?",
-    description:
-      "Daniel's drop-ins are the best place for course planning, subplan forms, internship course questions, and deadlines.",
-    url: links.advisor,
   },
 ];

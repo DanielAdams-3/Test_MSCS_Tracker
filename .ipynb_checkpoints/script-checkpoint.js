@@ -96,11 +96,28 @@ function subplanSelectedCount(state) {
 }
 
 function hasSubplan(state) {
-  return Boolean((state.subplan == GENERAL_TRACK)&& (!(state.isMSCPSNonCsPhD)));
+  return Boolean(
+    (state.subplan = "Artificial Intelligence (AIG) pre-Fall 2027")
+        || (state.subplan = "Algorithms, Network and Optimization (ANO)")
+        || (state.subplan = "Data Science & Engineering (DSE)")
+        || (state.subplan = "Human-Centered Computing (HCC)")
+        || (state.subplan = "Numerical Computation (NUM)")
+        || (state.subplan = "Robotics (RBT)")
+        || (state.subplan = "Security (SEC)")
+        || (state.subplan = "Software Systems & Cloud Computing (SSC)")
+    );
 }
 
 function isMSCPSNonCSPhD(state) {
-  return Boolean(state.isMSCPSNonCsPhD);
+  return Boolean(state.id = "nonphd");
+}
+
+function isBAM(state) {
+  return Boolean(state.id = "bam");
+}
+
+function isDualDegree(state) {
+  return Boolean(state.id = "dual");
 }
 
 function hasPostFA27AIG(state) {
@@ -1258,6 +1275,7 @@ const tracks = [
       bin2: "",
       bin3: "",
       preElectives: 0,
+      preAIStuff: [],
       countingCredits: "3 courses (Bins)",
       lettersOfRec: false,
       resume: false,
@@ -1306,6 +1324,7 @@ const tracks = [
           {
             key: "preElectives",
             label: "Elective credit hours before joining (max 6 cr)",
+            visible: hasNOTPostFA27AIG,
             requirement:
               "No more than 15 credit hours may count toward the MSCPS degree before you officially join the program, and no more than 6 of those may be electives.",
             input: {
@@ -1314,6 +1333,16 @@ const tracks = [
               caption: "Six credit hours is the maximum before you officially join.",
             },
             status: (state) => (state.preElectives >= 6 ? "Maximum" : "In progress"),
+          },
+          {
+            key: "preAIStuff",
+            label: "Additional MSCPS_AIG courses completed before joining (max 6 cr)",
+            visible: hasPostFA27AIG,
+            requirement:
+              "No more than 15 credit hours may count toward the MSCPS degree before you officially join the program. Since there are no free Electives in MSCPS_AIG subplan (Post-FA27 requirements), you can continue to make progress towards various requirements by taking up to two (2) additional AI Core, AI Depth, and/or AI Professional Readiness courses. We recommend you finish the AI Core sequence.",
+            },
+            input: { type: "multiselect", options: AIG_POST_FA27.preElectivesForAIGPostFA27Options, , placeholder: "Select up to 2 courses"},
+            status: (state) => (state.preAIStuff >= 2 ? "Maximum" : "In progress"),
           },
         ]),
       },
