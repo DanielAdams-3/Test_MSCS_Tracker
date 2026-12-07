@@ -96,7 +96,7 @@ function subplanSelectedCount(state) {
 }
 
 function hasSubplan(state) {
-  return Boolean(state.subplan !== GENERAL_TRACK);
+  return Boolean((state.subplan == GENERAL_TRACK)&& (!(state.isMSCPSNonCsPhD)));
 }
 
 function isMSCPSNonCSPhD(state) {
