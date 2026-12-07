@@ -168,7 +168,7 @@ function binRows() {
     {
       key: "bin2",
       label: "Breadth — BIN 2 (3 cr)",
-      visible: hasPostFA27AIG && isNonCsPhd,
+      visible: hasPostFA27AIG && isMSCPSNonCSPhD,
       requirement: BIN_NOTE,
       input: { type: "select", options: subplans.coreOptions, placeholder: "Select a BIN 2 course" },
       credits: (state) => (state.bin2 ? 3 : 0),
