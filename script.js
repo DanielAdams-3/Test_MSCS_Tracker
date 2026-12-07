@@ -99,6 +99,10 @@ function hasSubplan(state) {
   return Boolean(state.subplan !== GENERAL_TRACK);
 }
 
+function isMSCPSNonCSPhD(state) {
+  return Boolean(state.isMSCPSNonCsPhD);
+}
+
 function hasPostFA27AIG(state) {
   return Boolean(state.subplan === AIG_POST_FA27);
 }
@@ -164,7 +168,7 @@ function binRows() {
     {
       key: "bin2",
       label: "Breadth — BIN 2 (3 cr)",
-      visible: (hasPostFA27AIG) && state.id==="nonphd" && state.group === "mscps",
+      visible: hasPostFA27AIG && isNonCsPhd,
       requirement: BIN_NOTE,
       input: { type: "select", options: subplans.coreOptions, placeholder: "Select a BIN 2 course" },
       credits: (state) => (state.bin2 ? 3 : 0),
@@ -625,6 +629,7 @@ const tracks = [
     goal: 30,
     advisor: { name: "Daniel", url: links.advisor },
     state: {
+      isMSCPSNonCsPhd: false,
       subplan: GENERAL_TRACK,
       entryTerm: "Fall 2026",
       currentTerm: "Fall 2026",
@@ -776,6 +781,7 @@ const tracks = [
     goal: 30,
     advisor: { name: "Daniel", url: links.advisor },
     state: {
+      isMSCPSNonCsPhd: false,
       subplan: GENERAL_TRACK,
       finalUgTerm: "Spring 2026",
       entryTerm: "Fall 2026",
@@ -1016,6 +1022,7 @@ const tracks = [
     goal: 45,
     advisor: { name: "Daniel", url: links.advisor },
     state: {
+      isMSCPSNonCsPhd: false,
       subplan: GENERAL_TRACK,
       entryTerm: "Fall 2025",
       currentTerm: "Fall 2026",
