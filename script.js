@@ -1340,7 +1340,7 @@ const tracks = [
             visible: hasPostFA27AIG,
             requirement:
               "No more than 15 credit hours may count toward the MSCPS degree before you officially join the program. Since there are no free Electives in MSCPS_AIG subplan (Post-FA27 requirements), you can continue to make progress towards various requirements by taking up to two (2) additional AI Core, AI Depth, and/or AI Professional Readiness courses. We recommend you finish the AI Core sequence.",
-            input: { type: "multiselect", options: AIG_POST_FA27.preElectivesForAIGPostFA27Options, , placeholder: "Select up to 2 courses"},
+            input: { type: "multiselect", options: AIG_POST_FA27.preElectivesForAIGPostFA27Options, placeholder: "Select up to 2 courses"},
             status: (state) => (state.preAIStuff >= 2 ? "Maximum" : "In progress"),
           },
         ]),
