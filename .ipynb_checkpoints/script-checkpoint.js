@@ -1289,7 +1289,8 @@ const tracks = [
       extraElectives: 0,
       subplanDeclared: false,
       subplanCourses: [],
-      
+
+      /*helps navigate postFA27 AI subplan*/
       hasPostFA27AIG: false,
       hasNOTPostFA27AIG: true,
       aigPostFA27DepthCourses: [],
