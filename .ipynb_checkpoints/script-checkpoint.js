@@ -133,6 +133,11 @@ function aigPostFA27DepthOptions(state) {
   return plan ? plan.depthOptions : [];
 }
 
+function aigPostFA27noncsphdpreadmitoptions(state) {
+  const plan = subplans.find((item) => item.value === state.subplan);
+  return plan ? plan.preElectivesForAIGPostFA27Options : [];
+}
+
 function aigPostFA27DepthSelectedCount(state) {
     const depthlength = (state.aigPostFA27DepthCourses || []).length;
     if (depthlength >=2) {
@@ -185,7 +190,7 @@ function binRows() {
     {
       key: "bin2",
       label: "Breadth — BIN 2 (3 cr)",
-      visible: hasPostFA27AIG && isMSCPSNonCSPhD,
+      visible: hasSubplan && hasPostFA27AIG && isMSCPSNonCSPhD,
       requirement: BIN_NOTE,
       input: { type: "select", options: subplans.coreOptions, placeholder: "Select a BIN 2 course" },
       credits: (state) => (state.bin2 ? 3 : 0),
@@ -1338,10 +1343,10 @@ const tracks = [
           {
             key: "preAIStuff",
             label: "Additional MSCPS_AIG courses completed before joining (max 6 cr)",
-            visible: hasPostFA27AIG,
+            visible: hasSubplan && hasPostFA27AIG,
             requirement:
               "No more than 15 credit hours may count toward the MSCPS degree before you officially join the program. Since there are no free Electives in MSCPS_AIG subplan (Post-FA27 requirements), you can continue to make progress towards various requirements by taking up to two (2) additional AI Core, AI Depth, and/or AI Professional Readiness courses. We recommend you finish the AI Core sequence.",
-            input: { type: "multiselect", options: AIG_POST_FA27.preElectivesForAIGPostFA27Options, placeholder: "Select up to 2 courses"},
+            input: { type: "multiselect", optionsFor: aigPostFA27noncsphdpreadmitoptions, goal: 2},
             status: (state) => (state.preAIStuff >= 2 ? "Maximum" : "In progress"),
           },
         ]),

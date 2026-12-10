@@ -61,8 +61,7 @@ const binCourses = {
   ],
 };
 
-// MSCPS subplans. Each needs four courses (12 credit hours) with a B or higher.
-// Note that this excludes the post-FA27 AIG subplan which is handled differently.
+// MSCPS subplans. All except AIG (Post-FA27) needs four courses (12 credit hours) with a B or higher.
 const subplans = [
   {
     value: "GENERAL TRACK (no subplan)",
@@ -112,6 +111,39 @@ const subplans = [
         "CSCI 5011 AI Professional Skills",
         "CSCI 5012 AI Toolkits",
         "CSCI 5013 AI Ethics",
+    ],
+    preElectivesForAIGPostFA27Options: [
+        "(Core) CSCI 5622 Machine Learning",
+        "(Core) CSCI 5922 Neural Nets & Deep Learning",
+        "(Core) CSCI 5942 AI Engineering",
+        "(Core) CSCI 5011, CSCI 5012, CSCI 5013 AI Professional Readiness sequence",
+        "(Depth) CSCI 5202 Introduction to Robotics",
+        "(Depth) CSCI 5214 Big Data Architecture",
+        "(Depth) CSCI 5254 Convex Optimization",
+        "(Depth) CSCI 5302 Advanced Robotics",
+        "(Depth) CSCI 5322 Algorithmic Human-Robot Interaction",
+        "(Depth) CSCI 5352 Network Analysis and Modeling",
+        "(Depth) CSCI 5434 Probability for Computer Science",
+        "(Depth) CSCI 5502 Data Mining",
+        "(Depth) CSCI 5673 Distributed Systems",
+        "(Depth) CSCI 5722 Computer Vision",
+        "(Depth) CSCI 5822 Probabilistic Models of Human and Machine Learning",
+        "(Depth) CSCI 5832 Natural Language Processing",
+        "(Depth) CSCI 5932 Deep Reinforcement Learning",
+        "(Depth) CSCI 6414 Information Theory, Statistical Inference, and Experimental Design",
+        "(Depth) CSCI 6712 Data-Centric Computer Vision",
+        "(Depth) CSCI 7000 Special Topics [Neuro-Symbolic NLP]",
+        "(Depth) CSCI 7000 Special Topics [NLP for Cultural Analytics]",
+        "(Depth) CSCI 7000 Special Topics [Deep Language Understanding]",
+        "(Depth) CSCI 7000 Special Topics [Systems for Machine Learning]",
+        "(Depth) CSCI 7000 Special Topics [Geospatial and Statistical Machine Learning]",
+        "(Depth) CSCI 7000 Special Topics [Vision Language Models for Robotics]",
+        "(Depth) CSCI 7000 Special Topics [Physical Human-Robot Interaction]",
+        "(Depth) CSCI 7314 Seminar on Algorithmic Economics and Machine Learning",
+        "(Depth) APPM 5490 Theory of Machine Learning",
+        "(Depth) APPM 5720 Open Topics [Convex Optimization]",
+        "(Depth) ECEN 5672 Digital Image Processing",
+        "(Depth) ECEN 5772 Digital Video",
     ],
   },
   {

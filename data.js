@@ -36,7 +36,7 @@ const binCourses = {
     "CSCI 5832 Natural Language Processing",
     "CSCI 5839 User-Centered Design",
     "CSCI 5849 Input Interaction and Accessibility",
-    "CSCI 5922 Neural Networks and Deep Learning",
+    "CSCI 5922 Neural Nets & Deep Learning",
     "CSCI 5932 Deep Reinforcement Learning",
     "CSCI 5942 AI Engineering",
   ],
@@ -112,11 +112,11 @@ const subplans = [
         "CSCI 5012 AI Toolkits",
         "CSCI 5013 AI Ethics",
     ],
-    preElectivesForAIGPostFA27Options: [
+    depthPlusProfReadyOptions: [
         "(Core) CSCI 5622 Machine Learning",
         "(Core) CSCI 5922 Neural Nets & Deep Learning",
         "(Core) CSCI 5942 AI Engineering",
-        "(Core) CSCI 5011, CSCI 5012, CSCI 5013 AI Professional Readiness sequence",
+        "(Professional Readiness) CSCI 5011, CSCI 5012, CSCI 5013",
         "(Depth) CSCI 5202 Introduction to Robotics",
         "(Depth) CSCI 5214 Big Data Architecture",
         "(Depth) CSCI 5254 Convex Optimization",

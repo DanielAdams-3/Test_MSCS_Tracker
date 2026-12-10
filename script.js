@@ -70,20 +70,29 @@ function nextThreeTerms(term) {
 const PROJECTS_GATE_NOTE =
   "The Projects sequence opens one full academic year after your entry term. Update your Entry Term and Current Term above once you reach it.";
 
+const AIPR_GATE_NOTE = 
+  "The AI Professional Readiness Sequence was already completed before officially joining the program."
+
+  const AICORE_GATE_NOTE = 
+  "The AI Core requirement was already completed before officially joining the program."
+
+  
 function projectsUnlocked(state) {
-  return termDelta(state.entryTerm, state.currentTerm) >= 10;
+  if (Boolean("resume" in state)) {
+    return true;
+  }
+  else{
+    return termDelta(state.entryTerm, state.currentTerm) >= 10;
+  }
 }
 
 function binsComplete(state) {
-  return Boolean(state.bin1 && state.bin2 && state.bin3);
-}
-
-function aiCoreComplete(state) {
-  return Boolean(state.aicore1 && state.aicore2 && state.aicore3);
-}
-
-function aiProfDevComplete(state) {
-  return Boolean(state.aipd1 && state.aipd2 && state.aipd3);
+  if (state.subplan === AIG_POST_FA27 && "resume" in state){
+    return Boolean(state.bin1 && state.bin2noncsphdPostAi && state.bin3);
+  }
+  else{
+    return Boolean(state.bin1 && state.bin2 && state.bin3);
+  }
 }
 
 function subplanCourses(state) {
@@ -97,58 +106,255 @@ function subplanSelectedCount(state) {
 
 function hasSubplan(state) {
   return Boolean(
-    (state.subplan = "Artificial Intelligence (AIG) pre-Fall 2027")
-        || (state.subplan = "Algorithms, Network and Optimization (ANO)")
-        || (state.subplan = "Data Science & Engineering (DSE)")
-        || (state.subplan = "Human-Centered Computing (HCC)")
-        || (state.subplan = "Numerical Computation (NUM)")
-        || (state.subplan = "Robotics (RBT)")
-        || (state.subplan = "Security (SEC)")
-        || (state.subplan = "Software Systems & Cloud Computing (SSC)")
+    (state.subplan === "Artificial Intelligence (AIG) pre-Fall 2027")
+      || (state.subplan === "AIG_POST_FA27")
+      || (state.subplan === "Algorithms, Network and Optimization (ANO)")
+      || (state.subplan === "Data Science & Engineering (DSE)")
+      || (state.subplan === "Human-Centered Computing (HCC)")
+      || (state.subplan === "Numerical Computation (NUM)")
+      || (state.subplan === "Robotics (RBT)")
+      || (state.subplan === "Security (SEC)")
+      || (state.subplan === "Software Systems & Cloud Computing (SSC)")
     );
 }
 
-function isMSCPSNonCSPhD(state) {
-  return Boolean(state.id = "nonphd");
-}
-
-function isBAM(state) {
-  return Boolean(state.id = "bam");
-}
-
-function isDualDegree(state) {
-  return Boolean(state.id = "dual");
-}
-
-function hasPostFA27AIG(state) {
+function hasPostAI(state) {
   return Boolean(state.subplan === AIG_POST_FA27);
 }
 
-function hasNOTPostFA27AIG(state) {
+function hasNotPostAI(state) {
   return Boolean(state.subplan !== AIG_POST_FA27);
 }
 
-function aigPostFA27DepthOptions(state) {
+function hasNonCsPhd(state) {
+  return Boolean("resume" in state);
+}
+
+function aiDepthOptions(state) {
   const plan = subplans.find((item) => item.value === state.subplan);
   return plan ? plan.depthOptions : [];
+  /*
+  if (!plan) return [];
+  
+  //collect courses selected in other selects: those after and currently
+  let fullList=[];
+
+  //check bins 1 and 3; if something selected there and in AI Depth list, remove from list below to avoid double-selections
+    if (state.bin3 != "" && state.bin3 != null){
+    //check if course in the AI Depth list
+    if (plan.depthOptions.includes(state.bin3)) {
+      fullList.push(state.bin3);
+    }
+  }
+
+  if (state.bin1 != "" && state.bin1 != null){
+    //check if course in the AI Depth list
+    if (plan.depthOptions.includes(state.bin1)) {
+      fullList.push(state.bin1);
+    }
+  }
+
+  //check the other select option NOT AIDEPTH
+  iterator=state.prePostAICourses.entries();
+  for (let i of iterator){
+    if (i[1].slice(0,8) === "(Depth) "){
+      fullList.push(i[1].slice(8));
+    }
+  }
+  const used = new Set(fullList);
+
+  //remove selections that are now used elsewhere - Copilot
+  let currentLength=state.aiDepth;
+  state.aiDepthCourses = (state.aiDepthCourses || []).filter(
+    course => !used.has(course)
+
+  return plan.depthOptions.filter(
+    course => !used.has(course)
+  );
+
+  //return fullList;
+  return plan ? plan.depthOptions : [];
+  */
 }
 
-function aigPostFA27noncsphdpreadmitoptions(state) {
-  return hasPostFA27AIG(state) ? preElectivesForAIGPostFA27Options : [];
+function aiProfessionalReadinessOptions(state) {
+  const plan = subplans.find((item) => item.value === state.subplan);
+  return plan ? plan.profDevOptions : [];
+  
+  
+  //OPTION 1 - remove options. benefit: clearly communicates overlap. downside: does not de-select options.
+  /*
+  //if (!plan) return [];
+  let fullList=[];
+  iterator=state.prePostAICourses.entries();
+  for (let i of iterator){
+    if (i[1].slice(0,25) === "(Professional Readiness) "){
+      fullList.push("CSCI 5011 AI Professional Skills");
+      fullList.push("CSCI 5012 AI Toolkits");
+      fullList.push("CSCI 5013 AI Ethics");
+    }
+  }
+  const used = new Set(fullList);
+  return plan.profDevOptions.filter(
+    course => !used.has(course)
+  );
+*/
 }
 
-function aigPostFA27DepthSelectedCount(state) {
-    const depthlength = (state.aigPostFA27DepthCourses || []).length;
+function aiCoreOptions(state) {
+  const plan = subplans.find((item) => item.value === state.subplan);
+  return plan ? plan.coreOptions : [];
+  
+  //OPTION 1 - responsive lists. downside: can pre-select and mess things up.
+  /*
+  if (!plan) return [];
+  
+  //collect courses selected in other selects: those after and currently
+  let fullList=[];
+
+  //check other selections - the bin 2post
+  let binTwo=state.bin2noncsphdPostAi;
+  fullList.push(binTwo);
+
+//check the other select option NOT AIDEPTH
+  iterator=state.prePostAICourses.entries();
+  for (let i of iterator){
+    if (i[1].slice(0,7) === "(Core) "){
+      fullList.push(i[1].slice(7));
+    }
+  }
+  const used = new Set(fullList);
+  return plan.coreOptions.filter(
+    course => !used.has(course)
+  );
+
+  */
+}
+
+function aiDepthandProfReadyforNonCsPhd(state){
+  const plan = subplans.find((item) => item.value === state.subplan);
+  return plan.depthPlusProfReadyOptions;
+  
+  /*
+  if (!plan) return [];
+
+  //collect courses selected in other selects: those after and currently
+  let fullList=[];
+
+  //check Core selections
+  let iterator=state.aiCoreCourses.entries();
+  for (let i of iterator){
+    let core = "(Core) ";
+    core = core.concat(i[1]);
+    fullList.push(core);
+  }
+  //check Depth selections
+  iterator=state.aiDepthCourses.entries();
+  for (let i of iterator){
+    let depth = "(Depth) ";
+    depth = depth.concat(i[1]);
+    fullList.push(depth);
+  }
+
+  //check Professional Readiness selections
+  iterator=state.aiProfessionalReadinessCourses.entries();
+  if (state.aiProfessionalReadiness === 3){
+    fullList.push("(Professional Readiness) CSCI 5011, CSCI 5012, CSCI 5013");
+  }
+
+  //now we check for bin1 course, but we need to verify if it's an AI Depth course. If not, skip
+  if (state.bin1 != "" && state.bin1 != null){
+    //check if course in the AI Depth list
+
+    if (plan.depthOptions.includes(state.bin1)) {
+      let binOne = "(Depth) ";
+      binOne = binOne + state.bin1;
+      fullList.push(binOne);
+    }
+  }
+
+  //add bin 2 list
+  if (state.bin2noncsphdPostAi != "" && state.bin2noncsphdPostAi != null){
+    let bin2core = "(Core) ";
+    bin2core = bin2core.concat(state.bin2noncsphdPostAi);
+    fullList.push(bin2core);
+  }
+
+  //now we check for bin3 course, but we need to verify if it's an AI Depth course. If not, skip
+  if (state.bin3 != "" && state.bin3 != null){
+    //check if course in the AI Depth list
+    if (plan.depthOptions.includes(state.bin3)) {
+      let binThree = "(Depth) ";
+      binThree = binThree.concat(state.bin3);
+      fullList.push(binThree);
+    }
+  }
+  //now we can update the list based on what is already selected.
+  const used = new Set(fullList);
+  return plan.depthPlusProfReadyOptions.filter(
+    course => !used.has(course)
+  );
+  */
+}
+
+function aiDepthSelectedCount(state) {
+    const depthlength = (state.aiDepthCourses || []).length;
     if (depthlength >=2) {
-        state.aidepth = 6;
+        state.aiDepth = 6;
     }
     else if (depthlength === 1) {
-        state.aidepth=3;
+        state.aiDepth=3;
     }
     else{
-        state.aidepth=0;
+        state.aiDepth=0;
     }
     return depthlength;   
+}
+
+//this prevents updates
+//we also need to rely on if a flag in the state that tells us if it's unlocked/enabled or whatever. 
+function AIPRNotDoneAlready(state) {
+  if (state.aiProfessionalReadiness === 3){
+    return true;
+  }
+  else {
+    return false;
+  }
+}
+
+
+function aiProfessionalReadinessCoursesSelectedCount(state) {
+  const profreadlength = (state.aiProfessionalReadinessCourses || []).length;
+  if (profreadlength === 3) {
+    state.aiProfessionalReadiness = 3;
+  }
+  else if (profreadlength === 2){
+    state.aiProfessionalReadiness = 2;
+  }
+  else if (profreadlength === 1){
+    state.aiProfessionalReadiness = 1;
+  }
+  else {
+    state.aiProfessionalReadiness = 0;
+  }
+  return profreadlength;
+}
+
+function aiCoreCoursesSelectedCount(state) {
+  const corelength = (state.aiCoreCourses || []).length;
+  if (corelength === 3) {
+    state.aiCore = 9;
+  }
+  else if (corelength === 2){
+    state.aiCore = 6;
+  }
+  else if (corelength === 1){
+    state.aiCore = 3;
+  }
+  else {
+    state.aiCore = 0;
+  }
+  return corelength;
 }
 
 function projectsWaived(state) {
@@ -181,19 +387,23 @@ function binRows() {
     {
       key: "bin2",
       label: "Breadth — BIN 2 (3 cr)",
-      visible: hasNOTPostFA27AIG,
       requirement: BIN_NOTE,
-      input: { type: "select", options: binCourses.bin2, placeholder: "Select a BIN 2 course" },
+      visible: ((state)=> (state.subplan !== AIG_POST_FA27)),
+      input: 
+        {type: "select",
+          options: binCourses.bin2, 
+        placeholder: "Select a Bin 2 course"},
       credits: (state) => (state.bin2 ? 3 : 0),
     },
     {
-      key: "bin2",
-      label: "Breadth — BIN 2 (3 cr)",
-      visible: hasPostFA27AIG && isMSCPSNonCSPhD,
-      requirement: BIN_NOTE,
-      input: { type: "select", options: subplans.coreOptions, placeholder: "Select a BIN 2 course" },
-      credits: (state) => (state.bin2 ? 3 : 0),
+      key: "bin2noncsphdPostAi",
+      label: "BIN 2 (3 cr) (AI Core)",
+      requirement: "Students must complete one of the three (3) AI Core classes to satisfy the Bin 2 requirement. Grade of B or higher is required.",
+      visible: ((state)=> ("hasNonCsPhd" in state && state.subplan === AIG_POST_FA27)),
+      input: { type: "select", options: [binCourses.bin2[7],binCourses.bin2[13],binCourses.bin2[15]], placeholder: "Select an AI Core / Bin 2 course" },
+      //credits: (state) => (state.bin2noncsphdPostAi ? 3 : 0),
     },
+
     {
       key: "bin3",
       label: "Breadth — BIN 3 (3 cr)",
@@ -219,7 +429,7 @@ function subplanRows() {
       label: "Subplan courses completed (4 courses / 12 cr)",
       requirement:
         "Select every subplan course you have finished with a B or higher. A grade of C, C+, or B- cannot count toward the subplan. Subplan courses may double-count toward your BIN and Elective requirements.",
-      visible: (hasSubplan && hasNOTPostFA27AIG),
+      visible: (hasSubplan && hasNotPostAI),
       input: { type: "multiselect", optionsFor: subplanCourses, goal: SUBPLAN_COURSES_REQUIRED },
       status: (state) => countStatus(subplanSelectedCount(state), SUBPLAN_COURSES_REQUIRED),
     },      
@@ -227,7 +437,7 @@ function subplanRows() {
       key: "subplanRemaining",
       label: "Subplan courses remaining",
       requirement: "Four subplan courses are required to have the specialization posted to your transcript.",
-      visible: (hasSubplan && hasNOTPostFA27AIG),
+      visible: (hasSubplan && hasNotPostAI),
       input: 
         {
         type: "readout",
@@ -237,67 +447,38 @@ function subplanRows() {
         },
       status: (state) =>
         subplanSelectedCount(state) >= SUBPLAN_COURSES_REQUIRED ? "Completed" : "Incomplete",
-    },    
-    {
-      key: "aipd1",
-      label: "CSCI 5011 AI Professional Skills (1 cr)",
-      requirement:"Completion of CSCI 5011 with a grade of B or higher is required. A grade of C, C+, or B- cannot count.",
-      input: { type: "checkbox" },
-      visible: (hasSubplan && hasPostFA27AIG),
-      credits: (state) => (state.aipd1 ? 1 : 0),
     },
     {
-      key: "aipd2",
-      label: "CSCI 5012 AI Toolkits (1 cr)",
-      requirement:"Completion of CSCI 5012 with a grade of B or higher is required. A grade of C, C+, or B- cannot count.",
-      input: { type: "checkbox" },
-      visible: (hasSubplan && hasPostFA27AIG),
-      credits: (state) => (state.aipd2 ? 1 : 0),
+      key: "aiProfessionalReadinessCourses",
+      label: "AI Professional Readiness Sequence (3 cr)",
+      requirement: "A grade of B or higher is required in each course: a grade of C, C+, or B- cannot count. These courses are offered sequentially during the same semester. Students taking this course sequence must enroll for all three (3) courses.",
+      visible: (hasSubplan && hasPostAI),
+      input: { type: "multiselect", optionsFor: aiProfessionalReadinessOptions, goal: AI_PROFDEV_COURSES_REQUIRED},
+      status: (state) => (countStatus(aiProfessionalReadinessCoursesSelectedCount(state), AI_PROFDEV_COURSES_REQUIRED)),
+      credits: (state) => ((aiProfessionalReadinessCoursesSelectedCount(state))),      
     },
     {
-      key: "aipd3",
-      label: "CSCI 5013 AI Ethics (1 cr)",
-      requirement:"Completion of 5013 AI Ethics with a grade of B or higher is required. A grade of C, C+, or B- cannot count.",
-      input: { type: "checkbox" },
-      visible: (hasSubplan && hasPostFA27AIG),
-      credits: (state) => (state.aipd3 ? 1 : 0),
+      key: "aiCoreCourses",
+      label: "AI Core courses (9 cr)",
+      requirement: "A grade of B or higher is required in each course: a grade of C, C+, or B- cannot count.",
+      visible: (hasSubplan && hasPostAI),
+      input: { type: "multiselect", optionsFor: aiCoreOptions, goal: AI_CORE_COURSES_REQUIRED},
+      status: (state) => (countStatus(aiCoreCoursesSelectedCount(state), AI_CORE_COURSES_REQUIRED)),
+      credits: (state) => ((aiCoreCoursesSelectedCount(state) >= 3) ? 9 : (aiCoreCoursesSelectedCount(state) > 1) ? 6 : ((aiCoreCoursesSelectedCount(state) ===1) ? 3 : 0)),
     },
     {
-      key: "aicore1",
-      label: "CSCI 5622 Machine Learning - AI Core #1 (3 cr)",
-      requirement:"Completion of CSCI 5622 with a grade of B or higher is required. A grade of C, C+, or B- cannot count.",
-      input: { type: "checkbox" },
-      visible: (hasSubplan && hasPostFA27AIG),
-      credits: (state) => (state.aicore1 ? 3 : 0),
-    },
-    {
-      key: "aicore2",
-      label: "CSCI 5922 Neural Nets & Deep Learning - AI Core #2 (3 cr)",
-      requirement:"Completion of CSCI 5922 with a grade of B or higher is required. A grade of C, C+, or B- cannot count.",
-      input: { type: "checkbox" },
-      visible: (hasSubplan && hasPostFA27AIG),
-      credits: (state) => (state.aicore2 ? 3 : 0),
-    },
-    {
-      key: "aicore3",
-      label: "CSCI 5942 AI Enineering - AI Core #3 (3 cr)",
-      requirement:"Completion of CSCI 5942 with a grade of B or higher is required. A grade of C, C+, or B- cannot count.",
-      input: { type: "checkbox" },
-      visible: (hasSubplan && hasPostFA27AIG),
-      credits: (state) => (state.aicore3 ? 3 : 0),
-    },
-    {
-      key: "aigPostFA27DepthCourses",
+      key: "aiDepthCourses",
       label: "AI Depth courses completed (2 courses / 6 cr)",
       requirement:
         "Select two AI Depth courses that you have finished with a B or higher. A grade of C, C+, or B- cannot count. You may not select a course that you are already counting towards Bin 1 or Bin 3. Courses may count to EITHER a Bin requirement OR AI Depth, not both.",
-      visible: (hasSubplan && hasPostFA27AIG),
-      input: { type: "multiselect", optionsFor: aigPostFA27DepthOptions, goal: AI_DEPTH_COURSES_REQUIRED },
-      status: (state) =>  (countStatus(aigPostFA27DepthSelectedCount(state), AI_DEPTH_COURSES_REQUIRED)),
-      credits: (state) => ((aigPostFA27DepthSelectedCount(state) >= 2) ? 6 : (aigPostFA27DepthSelectedCount(state) > 0) ? 3 : 0),
+      visible: (hasSubplan && hasPostAI && ((state)=>(!("emenElectives" in state)))),
+      input: { type: "multiselect", optionsFor: aiDepthOptions, goal: AI_DEPTH_COURSES_REQUIRED },
+      status: (state) =>  (countStatus(aiDepthSelectedCount(state), AI_DEPTH_COURSES_REQUIRED)),
+      credits: (state) => ((aiDepthSelectedCount(state) >= 2) ? 6 : (aiDepthSelectedCount(state) > 0) ? 3 : 0),
     },
   ];
 }
+
 
 function projectsRow(overrides = {}) {
   return Object.assign(
@@ -650,7 +831,6 @@ const tracks = [
     goal: 30,
     advisor: { name: "Daniel", url: links.advisor },
     state: {
-      isMSCPSNonCsPhd: false,
       subplan: GENERAL_TRACK,
       entryTerm: "Fall 2026",
       currentTerm: "Fall 2026",
@@ -662,16 +842,16 @@ const tracks = [
       extraElectives: 0,
       subplanDeclared: false,
       subplanCourses: [],
-      hasPostFA27AIG: false,
-      hasNOTPostFA27AIG: true,
-      aidepth: 0,
-      aigPostFA27DepthCourses: [],
-      aipd1: "",
-      aipd2: "",
-      aipd3: "",
-      aicore1: "",
-      aicore2: "",
-      aicore3: "",
+
+      /*these handle AIG (postFA27)*/
+      hasPostAI: false,
+      hasNotPostAI: true,
+      aiProfessionalReadiness: 0,
+      aiProfessionalReadinessCourses: [],
+      aiCore: 0,
+      aiCoreCourses: [],
+      aiDepth: 0,
+      aiDepthCourses: [],
     },
     plan: [
       {
@@ -692,7 +872,7 @@ const tracks = [
             key: "electives",
             label: "Elective credit hours (15 cr)",
             requirement: ELECTIVE_NOTE,
-            visible: hasNOTPostFA27AIG,
+            visible: hasNotPostAI,
             input: {
               type: "number",
               max: 15,
@@ -723,9 +903,9 @@ const tracks = [
         const projects = !waived && state.projects ? 6 : 0;
         const electives = state.electives ? Math.min(state.electives, 15): 0;
         const extra = waived ? Math.min(state.extraElectives, 6) : 0;
-        const aiCore =  (state.aicore1 ? 3 : 0) + (state.aicore2 ? 3 : 0) + (state.aicore3 ? 3: 0);
-        const aiProfDev =  (state.aipd1 ? 1 : 0) + (state.aipd2 ? 1 : 0) + (state.aipd3 ? 1: 0); 
-        const aiDepth = (state.aigPostFA27DepthCourses.length>= 2 ? 6 : (state.aigPostFA27DepthCourses.length===1 ? 3 : 0));
+        const aiCore = (state.aiCoreCourses.length === 3 ? 9 : (state.aiCoreCourses.length === 2 ? 6: (state.aiCoreCourses.length === 1 ? 3: 0)));      
+        const aiProfDev = (state.aiProfessionalReadinessCourses.length);
+        const aiDepth = (state.aiDepthCourses.length>= 2 ? 6 : (state.aiDepthCourses.length===1 ? 3 : 0));
         const binsAI = (state.bin1 ? 3 : 0) + (state.bin3 ? 3 : 0); 
         const baseAI = `Breadth ${binsAI}/6 · AI Core ${aiCore}/9 · AI Professional Readiness ${aiProfDev}/3 · AI Depth ${aiDepth}/6`;
         const bins = (state.bin1 ? 3 : 0) + (state.bin2 ? 3 : 0) + (state.bin3 ? 3 : 0); 
@@ -755,7 +935,7 @@ const tracks = [
         ? {
             kicker: "Complete subplan requirements",
             value: addYears(state.entryTerm, 4),
-            visible: hasNOTPostFA27AIG,
+            visible: hasNotPostAI,
             note: `${subplanOption(state.subplan)} — four courses, B or higher.`,
           }
         : null,
@@ -802,7 +982,6 @@ const tracks = [
     goal: 30,
     advisor: { name: "Daniel", url: links.advisor },
     state: {
-      isMSCPSNonCsPhd: false,
       subplan: GENERAL_TRACK,
       finalUgTerm: "Spring 2026",
       entryTerm: "Fall 2026",
@@ -819,16 +998,16 @@ const tracks = [
       extraElectives: 0,
       subplanDeclared: false,
       subplanCourses: [],
-      hasPostFA27AIG: false,
-      hasNOTPostFA27AIG: true,
-      aigPostFA27DepthCourses: [],
-      aipd1: "",
-      aipd2: "",
-      aipd3: "",
-      aicore1: "",
-      aicore2: "",
-      aicore3: "",
-      aidepth: 0,
+
+      /*these handle AIG (postFA27)*/
+      hasPostAI: false,
+      hasNotPostAI: true,
+      aiProfessionalReadiness: 0,
+      aiProfessionalReadinessCourses: [],
+      aiCore: 0,
+      aiCoreCourses: [],
+      aiDepth: 0,
+      aiDepthCourses: [],
     },
     plan: [
       {
@@ -916,6 +1095,7 @@ const tracks = [
             key: "electives",
             label: "Elective credit hours (15 cr)",
             requirement: ELECTIVE_NOTE,
+            visible: hasNotPostAI,
             input: {
               type: "number",
               max: 15,
@@ -940,16 +1120,16 @@ const tracks = [
           },
         ],
       },
-      { title: "Subplan Requirements", visible: hasSubplan && hasPostFA27AIG, rows: subplanRows() },
+      { title: "Subplan Requirements", visible: hasSubplan && hasPostAI, rows: subplanRows() },
     ],
     breakdown (state){
         const waived = bamAutoWaiver(state) || projectsWaived(state);
         const projects = !waived && state.projects ? 6 : 0;
         const electives = state.electives ? Math.min(state.electives, 15): 0;
         const extra = waived ? Math.min(state.extraElectives, 6) : 0;
-        const aiCore =  (state.aicore1 ? 3 : 0) + (state.aicore2 ? 3 : 0) + (state.aicore3 ? 3: 0);
-        const aiProfDev =  (state.aipd1 ? 1 : 0) + (state.aipd2 ? 1 : 0) + (state.aipd3 ? 1: 0); 
-        const aiDepth = (state.aigPostFA27DepthCourses.length>= 2 ? 6 : (state.aigPostFA27DepthCourses.length===1 ? 3 : 0));
+        const aiCore = (state.aiCoreCourses.length === 3 ? 9 : (state.aiCoreCourses.length === 2 ? 6: (state.aiCoreCourses.length === 1 ? 3: 0)));      
+        const aiProfDev = (state.aiProfessionalReadinessCourses.length);
+        const aiDepth = (state.aiDepthCourses.length>= 2 ? 6 : (state.aiDepthCourses.length===1 ? 3 : 0));
         const binsAI = (state.bin1 ? 3 : 0) + (state.bin3 ? 3 : 0); 
         const baseAI = `Breadth ${binsAI}/6 · AI Core ${aiCore}/9 · AI Professional Readiness ${aiProfDev}/3 · AI Depth ${aiDepth}/6`;
         const bins = (state.bin1 ? 3 : 0) + (state.bin2 ? 3 : 0) + (state.bin3 ? 3 : 0); 
@@ -1043,7 +1223,6 @@ const tracks = [
     goal: 45,
     advisor: { name: "Daniel", url: links.advisor },
     state: {
-      isMSCPSNonCsPhd: false,
       subplan: GENERAL_TRACK,
       entryTerm: "Fall 2025",
       currentTerm: "Fall 2026",
@@ -1061,16 +1240,14 @@ const tracks = [
       subplanDeclared: false,
       subplanCourses: [],
         
-      hasPostFA27AIG: false,
-      hasNOTPostFA27AIG: true,
-      aidepth: 0,
-      aigPostFA27DepthCourses: [],
-      aipd1: "",
-      aipd2: "",
-      aipd3: "",
-      aicore1: "",
-      aicore2: "",
-      aicore3: "",
+      /*these handle AIG (postFA27)*/
+      hasPostAI: false,
+      hasNotPostAI: true,
+      aiProfessionalReadiness: 0,
+      aiProfessionalReadinessCourses: [],
+      aiCore: 0,
+      aiCoreCourses: [],
+      aiDepthWaiver: false,
     },
     plan: [
       {
@@ -1106,6 +1283,7 @@ const tracks = [
               max: 9,
               caption: "Add the number of CSCI elective credits you have completed. 9 are required.",
             },
+            visible: hasNotPostAI,
             status: (state) => countStatus(state.csElectives, 9),
             credits: (state) => Math.min(state.csElectives, 9),
           },
@@ -1133,9 +1311,18 @@ const tracks = [
             },
             status: (state) => (emenSharedSatisfied(state) ? "Completed" : "Incomplete"),
           },
+          {
+            key: "aiDepthWaiver",
+            label: "Program Waiver to allow 2 EMEN courses to satisfy AI Depth requirement",
+            requirement: "The AI subplan requires 2 AI Depth courses. Due to double-counting credits, students pursuing the dual-degree and the AI subplan must secure written approval from the program to count the 6 double-counting credits of EMEN electives to also satisfy the AI Depth requirement. This usually happens when adding the subplan.",
+            visible: (hasSubplan && hasPostAI),
+            input: {type: "checkbox"},
+          },
         ]),
       },
-      {
+
+      { title: "Subplan Requirements", visible: hasSubplan || hasPostAI, rows: subplanRows() },
+            {
         title: "Engineering Management Requirements (21 cr)",
         rows: [
           {
@@ -1181,24 +1368,45 @@ const tracks = [
           },
         ],
       },
-      { title: "Subplan Requirements", visible: hasSubplan, rows: subplanRows() },
-      { title: "Subplan Requirements", visible: hasPostFA27AIG, rows: subplanRows() },
     ],
     breakdown(state) {
-      const bins = (state.bin1 ? 3 : 0) + (state.bin2 ? 3 : 0) + (state.bin3 ? 3 : 0);
-      const projects = state.projects && !projectsWaived(state) ? 6 : 0;
-      const cs =
-        bins +
-        projects +
-        Math.min(state.csElectives, 9) +
-        (projectsWaived(state) ? Math.min(state.extraElectives, 6) : 0);
-      const emen =
-        Number(state.emen5015) * 3 +
-        Number(state.emen5020) * 3 +
-        (state.emenChoice ? 3 : 0) +
-        Number(state.emen5050) * 3 +
-        Math.min(state.emenElectives, 9);
-      return `Computer Science ${cs}/24 · Engineering Management ${emen}/21`;
+      
+      if (hasPostAI){
+        const bins = (state.bin1 ? 3 : 0) + (state.bin2 ? 3 : 0) + (state.bin3 ? 3 : 0);
+        const projects = state.projects && !projectsWaived(state) ? 6 : 0;
+        const aiCore = (state.aiCoreCourses.length === 3 ? 9 : (state.aiCoreCourses.length === 2 ? 6: (state.aiCoreCourses.length === 1 ? 3: 0)));      
+        const aiProfDev = (state.aiProfessionalReadinessCourses.length);
+        const cs =
+          bins +
+          projects +
+          aiCore +
+          aiProfDev + 
+          Math.min(state.csElectives, 9) +
+          (projectsWaived(state) ? Math.min(state.extraElectives, 6) : 0);
+        const emen =
+          Number(state.emen5015) * 3 +
+          Number(state.emen5020) * 3 +
+          (state.emenChoice ? 3 : 0) +
+          Number(state.emen5050) * 3 +
+          Math.min(state.emenElectives, 9);
+        return `Computer Science ${cs}/24 · Engineering Management ${emen}/21`;
+      }
+      else {
+        const bins = (state.bin1 ? 3 : 0) + (state.bin3 ? 3 : 0);
+        const projects = state.projects && !projectsWaived(state) ? 6 : 0;
+        const cs =
+          bins +
+          projects +
+          Math.min(state.csElectives, 9) +
+          (projectsWaived(state) ? Math.min(state.extraElectives, 6) : 0);
+        const emen =
+          Number(state.emen5015) * 3 +
+          Number(state.emen5020) * 3 +
+          (state.emenChoice ? 3 : 0) +
+          Number(state.emen5050) * 3 +
+          Math.min(state.emenElectives, 9);
+        return `Computer Science ${cs}/24 · Engineering Management ${emen}/21`;
+      }
     },
     deadlines: (state) => [
       {
@@ -1273,13 +1481,13 @@ const tracks = [
     advisor: { name: "Daniel", url: links.advisor },
     state: {
       subplan: GENERAL_TRACK,
+      hasNonCsPhd: true,
       entryTerm: "Fall 2026",
       currentTerm: "Fall 2026",
       bin1: "",
       bin2: "",
       bin3: "",
       preElectives: 0,
-      preAIStuff: [],
       countingCredits: "3 courses (Bins)",
       lettersOfRec: false,
       resume: false,
@@ -1295,16 +1503,17 @@ const tracks = [
       subplanCourses: [],
 
       /*helps navigate postFA27 AI subplan*/
-      hasPostFA27AIG: false,
-      hasNOTPostFA27AIG: true,
-      aigPostFA27DepthCourses: [],
-      aipd1: "",
-      aipd2: "",
-      aipd3: "",
-      aicore1: "",
-      aicore2: "",
-      aicore3: "",
-      aidepth: 0,
+      hasPostAI: false,
+      hasNotPostAI: true,
+      bin2noncsphdPostAi: "",
+      prePostAItaken: 0,
+      prePostAICourses: [],
+      aiProfessionalReadiness: 0,
+      aiProfessionalReadinessCourses: [],
+      aiCore: 0,
+      aiCoreCourses: [],
+      aiDepth: 0,
+      aiDepthCourses: [],
     },
     plan: [
       {
@@ -1329,7 +1538,7 @@ const tracks = [
           {
             key: "preElectives",
             label: "Elective credit hours before joining (max 6 cr)",
-            visible: hasNOTPostFA27AIG,
+            visible: ((state)=>(state.subplan !== AIG_POST_FA27)),
             requirement:
               "No more than 15 credit hours may count toward the MSCPS degree before you officially join the program, and no more than 6 of those may be electives.",
             input: {
@@ -1340,13 +1549,18 @@ const tracks = [
             status: (state) => (state.preElectives >= 6 ? "Maximum" : "In progress"),
           },
           {
-            key: "preAIStuff",
-            label: "Additional MSCPS_AIG courses completed before joining (max 6 cr)",
-            visible: hasPostFA27AIG,
+            key: "prePostAICourses",
+            label: "Additional, applicable coursework completed before joining (max 6 cr)",
+            visible: ((state)=>(state.subplan === AIG_POST_FA27)),
             requirement:
-              "No more than 15 credit hours may count toward the MSCPS degree before you officially join the program. Since there are no free Electives in MSCPS_AIG subplan (Post-FA27 requirements), you can continue to make progress towards various requirements by taking up to two (2) additional AI Core, AI Depth, and/or AI Professional Readiness courses. We recommend you finish the AI Core sequence.",
-            input: { type: "multiselect", optionsFor: aigPostFA27noncsphdpreadmitoptions, goal: 3, placeholder: "Select up to 2 courses"},
-            status: (state) => (state.preAIStuff >= 2 ? "Maximum" : "In progress"),
+              "No more than 15 credit hours may count toward the MSCPS degree before you officially join the program. These additional 6 credit hours must be AI Depth, AI Core, or AI Professional Readiness courses. You may NOT double-count Bin courses with AI Depth courses. If you picked CSCI 5214 for Bin 3, you cannot also select CSCI 5214 for AI Depth.",
+            input: {
+              type: "multiselect",
+              optionsFor: aiDepthandProfReadyforNonCsPhd,
+              goal: 2,
+              caption: "Students can take up to 6 additional credit hours of applicable coursework before joining the program",
+            },
+            status: (state) => (state.prePostAICourses.length >= 2 ? "Maximum" : (state.prePostAICourses.length >=1 ? "In progress" : "Incomplete")),
           },
         ]),
       },
@@ -1357,7 +1571,7 @@ const tracks = [
             key: "countingCredits",
             label: "Credit hours you are counting toward the MSCPS degree",
             requirement: "Five courses is the maximum you may bring into the program.",
-            input: { type: "select", options: nonPhdCreditOptions, placeholder: "Select a count" },
+            input: { type: "select", options: nonPhdCreditOptions, placeholder: "Select a count"},
             status: (state) =>
               state.countingCredits === nonPhdCreditOptions[2] ? "Maximum" : "In progress",
           },
@@ -1433,6 +1647,7 @@ const tracks = [
               caption:
                 "Add the number of elective credits you have completed, including the pre-application electives above. 15 are required.",
             },
+            visible: hasNotPostAI,
             status: (state) => countStatus(state.electives, 15),
             credits: (state) => Math.min(state.electives, 15),
           },
@@ -1451,18 +1666,18 @@ const tracks = [
           },
         ],
       },
-      { title: "Subplan Requirements", visible: hasSubplan || hasPostFA27AIG, rows: subplanRows() },
+      { title: "Subplan Requirements", visible: hasSubplan || hasPostAI, rows: subplanRows() },
     ],
     breakdown(state) {
-        if (hasPostFA27AIG === true){
+        if (hasPostAI(state)){
           const waived = bamAutoWaiver(state) || projectsWaived(state);
           const projects = !waived && state.projects ? 6 : 0;
-          const electives = state.electives ? Math.min(state.electives, 15): 0;
           const extra = waived ? Math.min(state.extraElectives, 6) : 0;
-          const aiCore =  (state.aicore1 ? 3 : 0) + (state.aicore2 ? 3 : 0) + (state.aicore3 ? 3: 0);
-          const aiProfDev =  (state.aipd1 ? 1 : 0) + (state.aipd2 ? 1 : 0) + (state.aipd3 ? 1: 0);
-          const aiDepth = state.aidepth ? Math.min(state.aidepth, 6): 0;
+          const aiCore = (state.aiCoreCourses.length === 3 ? 9 : (state.aiCoreCourses.length === 2 ? 6: (state.aiCoreCourses.length === 1 ? 3: 0)));      
+          const aiProfDev = (state.aiProfessionalReadiness);
+          const aiDepth = state.aiDepth ? Math.min(state.aiDepth, 6): 0;
           const bins = (state.bin1 ? 3 : 0) + (state.bin3 ? 3 : 0);
+          //const bin2AiCore = (state.bin2noncsphdPostAi ? 3 : 0) + aiCore;
           const base = `Breadth ${bins}/6 · AI Core ${aiCore}/9 · AI Professional Readiness ${aiProfDev}/3 · AI Depth ${aiDepth}/6` ;
           return waived ? `${base} · Waiver electives ${extra}/6` : `${base} · Projects ${projects}/6`;
         }
@@ -2099,9 +2314,16 @@ function handleInputChange(event) {
 
   // Changing the subplan invalidates any courses picked for the previous one AND updates the breakdown
   if (key === "subplan") {
-      state.subplanCourses = [];
-      track.breakdown(state);
-      console.log("breakdown", track.breakdown(state));
+    state.subplanCourses = [];
+    state.aiCoreCourses = [];
+    state.aiDepthCourses = [];
+    state.aiDepth = 0;
+    state.aiCore = 0;
+    state.aiProfessionalReadiness = 0;
+    state.aiProfessionalReadinessCourses = [];
+
+    track.breakdown(state);
+      //state.subplan=state[key];
   }
 
   // BAM start terms are relative to the final undergraduate term.
