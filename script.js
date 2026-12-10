@@ -2290,6 +2290,7 @@ function handleInputChange(event) {
   const target = event.target;
   const trackId = target.dataset.track;
   const key = target.dataset.key;
+
   if (!trackId || !key) return;
 
   const track = trackById[trackId];
@@ -2321,9 +2322,7 @@ function handleInputChange(event) {
     state.aiCore = 0;
     state.aiProfessionalReadiness = 0;
     state.aiProfessionalReadinessCourses = [];
-
     track.breakdown(state);
-      //state.subplan=state[key];
   }
 
   // BAM start terms are relative to the final undergraduate term.
